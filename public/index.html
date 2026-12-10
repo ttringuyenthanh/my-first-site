@@ -59,8 +59,24 @@ section>h2{font-family:Pacifico;font-weight:400;text-align:center;font-size:clam
 section>.lead{text-align:center;color:var(--muted);margin:0 0 24px}
 
 /* ---------- Ô nhập + thiệp ---------- */
+.to-row{max-width:620px;margin:0 auto 10px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.to-row .to-box{flex:1 1 240px;margin:0}
 .to-box{max-width:380px;margin:0 auto 10px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 .to-box input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--accent);background:#fffaf0;color:#3a2418}
+.my-wish{max-width:620px;margin:6px auto 12px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px}
+.my-wish summary{cursor:pointer;font-weight:600;color:var(--accent);list-style:none}
+.my-wish summary::-webkit-details-marker{display:none}
+.my-wish textarea{width:100%;margin-top:10px;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:2px solid var(--accent);background:#fffaf0;color:#3a2418;resize:vertical;min-height:80px}
+.my-wish .hint{font-size:12px;color:var(--muted);margin:4px 0 8px;display:flex;justify-content:space-between;gap:8px}
+.my-wish .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.my-wish label.chk{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.wish-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
+.wish-list li{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5}
+.wish-list li span{flex:1;word-break:break-word}
+.wish-list li button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+.wish-list li button:hover{color:#ff8a8a}
+.wish-list .empty-note{background:none;color:var(--muted);font-style:italic;justify-content:center}
+.result .text,.stage-card .text{white-space:pre-line}
 .count-line{text-align:center;color:var(--muted);font-size:14px;margin:6px 0}
 .center{text-align:center;margin-top:10px}
 .btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;background:#c9302c;color:#fff}
@@ -251,9 +267,24 @@ footer{text-align:center;color:var(--muted);padding:40px 16px 90px;font-size:14p
   <section id="cards">
     <h2>Thư trong tất Noel</h2>
     <p class="lead">Bấm vào một chiếc tất trên lò sưởi để lấy lá thư bên trong 🧦💌</p>
-    <label class="to-box">Gửi đến
-      <input id="toInput" maxlength="20" placeholder="Nhập tên người nhận">
-    </label>
+    <div class="to-row">
+      <label class="to-box">Gửi đến
+        <input id="toInput" maxlength="20" placeholder="Nhập tên người nhận">
+      </label>
+      <label class="to-box">Người gửi
+        <input id="fromInput" maxlength="20" placeholder="Nhập tên người gửi">
+      </label>
+    </div>
+    <details class="my-wish" id="myWish">
+      <summary>✍️ Lời chúc của riêng bạn <span id="myCount"></span></summary>
+      <textarea id="wishInput" maxlength="300" placeholder="Viết lời chúc của bạn… Gõ {name} ở chỗ muốn chèn tên người nhận."></textarea>
+      <div class="hint"><span>Mẹo: “Chúc {name} Noel thật vui!” → “Chúc Lan Noel thật vui!”</span><span id="wishLen">0/300</span></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="onlyMine"> Chỉ dùng lời chúc của tôi</label>
+        <button class="btn alt" id="addWish">➕ Thêm lời chúc</button>
+      </div>
+      <ul class="wish-list" id="wishList"></ul>
+    </details>
     <p class="count-line" id="stkCount"></p>
     <div class="center">
       <button class="btn alt" id="pickBtn">🧦 Rút ngẫu nhiên một chiếc tất</button>
@@ -316,7 +347,7 @@ footer{text-align:center;color:var(--muted);padding:40px 16px 90px;font-size:14p
 
 <script>
 /* =================== CÀI ĐẶT =================== */
-const SENDER="Trí";   // người gửi cố định
+const DEFAULT_SENDER="Trí";   // dùng khi ô "Người gửi" để trống
 const WISHES=[
   "Giáng sinh này chẳng cần tuyết, chỉ cần có {name} là đủ ấm rồi.",
   "Chúc {name} một Noel thật ngọt, như cách {name} làm mỗi ngày của anh ngọt hơn.",
@@ -506,9 +537,10 @@ const NOTES=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5];
 })();
 
 /* =================== TẤT NOEL =================== */
-const toIn=$("#toInput");
+const toIn=$("#toInput"), fromIn=$("#fromInput");
+const sender=()=>fromIn.value.trim()||DEFAULT_SENDER;
 const STK=[{x:295,c:"#c9302c",rot:-3},{x:440,c:"#1d7a46",rot:2},{x:585,c:"#c9302c",rot:-2},{x:730,c:"#1d7a46",rot:3},{x:875,c:"#c9302c",rot:-2}];
-function stkLabels(){ const n=toIn.value.trim(); return [n||"Em", SENDER, "Noel", "♥", String(new Date().getFullYear())]; }
+function stkLabels(){ const n=toIn.value.trim(); return [n||"Em", sender(),"Noel", "♥", String(new Date().getFullYear())]; }
 function buildStockings(){
   const g=$("#stockings"); g.replaceChildren(); const labels=stkLabels();
   STK.forEach((s,i)=>{
@@ -534,6 +566,8 @@ function buildStockings(){
 }
 function updateLabels(){ const labels=stkLabels(); document.querySelectorAll("#stockings .lbl").forEach((t,i)=>{ t.textContent=labels[i]; t.setAttribute("font-size",labels[i].length>5?13:17); }); }
 toIn.addEventListener("input",updateLabels);
+fromIn.addEventListener("input",()=>{ updateLabels(); store.set("sender",fromIn.value.trim());
+  if($("#result").classList.contains("show")) $("#rFrom").textContent=`— ${sender()} —`; });
 function updateCount(){
   const left=document.querySelectorAll("#stockings .stk:not(.empty)").length;
   $("#stkCount").textContent = left ? `Còn ${left} chiếc tất có thư 🧦` : "Các tất đã hết thư rồi! Bấm “Nhét thư mới” để thử tiếp 🎄";
@@ -541,26 +575,58 @@ function updateCount(){
 
 /* =================== THIỆP =================== */
 const P=new URLSearchParams(location.search);
-let current={idx:-1,fortune:null}, presetWish=null;
+let current={tpl:null,fortune:null}, presetWish=null;
 if(P.get("to")) toIn.value=P.get("to").slice(0,20);
-if(P.get("w")!==null){ const w=parseInt(P.get("w"),10); if(w>=0 && w<WISHES.length) presetWish=w; }
+fromIn.value = P.get("from") ? P.get("from").slice(0,20) : store.get("sender","");
+if(P.get("m")) presetWish=P.get("m").slice(0,300);            // lời chúc tự viết gửi qua link
+else if(P.get("w")!==null){ const w=parseInt(P.get("w"),10); if(w>=0 && w<WISHES.length) presetWish=WISHES[w]; }
+
+/* ---- Lời chúc tự viết ---- */
+let myWishes=store.get("myWishes",[]).filter(s=>typeof s==="string"&&s.trim());
+const onlyMine=$("#onlyMine"), wishIn=$("#wishInput");
+onlyMine.checked=store.get("onlyMine",false);
+function renderMyWishes(){
+  const ul=$("#wishList");
+  ul.replaceChildren(...(myWishes.length ? myWishes.map((w,i)=>el("li",{},
+      el("span",{textContent:w}),
+      el("button",{title:"Xoá",textContent:"✕",onclick:()=>{ myWishes.splice(i,1); saveMyWishes(); toast("🗑️ Đã xoá lời chúc"); }})))
+    : [el("li",{className:"empty-note",textContent:"Chưa có lời chúc nào. Viết một câu thật riêng nhé ✨"})]));
+  $("#myCount").textContent=myWishes.length?`(${myWishes.length})`:"";
+  onlyMine.disabled=!myWishes.length;
+}
+function saveMyWishes(){ store.set("myWishes",myWishes); renderMyWishes(); }
+wishIn.addEventListener("input",()=>$("#wishLen").textContent=`${wishIn.value.length}/300`);
+$("#addWish").onclick=()=>{
+  const w=wishIn.value.trim();
+  if(!w){ toast("✍️ Viết lời chúc trước đã nhé"); wishIn.focus(); return; }
+  if(myWishes.includes(w)){ toast("Lời chúc này có rồi 😊"); return; }
+  myWishes.push(w); if(myWishes.length===1){ onlyMine.checked=true; store.set("onlyMine",true); }
+  wishIn.value=""; $("#wishLen").textContent="0/300"; saveMyWishes(); bell(1046.5);
+  toast("💌 Đã thêm lời chúc, giờ mở tất sẽ có thư của bạn");
+};
+wishIn.addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)) $("#addWish").click(); });
+onlyMine.onchange=()=>store.set("onlyMine",onlyMine.checked);
+if(myWishes.length) $("#myWish").open=true;
+renderMyWishes();
+
+function wishPool(){ return onlyMine.checked && myWishes.length ? myWishes : WISHES.concat(myWishes); }
 function pickWish(){
   if(presetWish!==null){ const w=presetWish; presetWish=null; return w; }
-  let i; do{ i=Math.floor(Math.random()*WISHES.length); } while(WISHES.length>1 && i===current.idx); return i;
+  const pool=wishPool(); let w; do{ w=rand(pool); } while(pool.length>1 && w===current.tpl); return w;
 }
-const wishText=()=>WISHES[current.idx].replaceAll("{name}", toIn.value.trim()||"em");
+const wishText=()=>current.tpl.replaceAll("{name}", toIn.value.trim()||"em");
 function fillCard(){
   const name=toIn.value.trim();
   $("#rTo").textContent=`Gửi ${name||"em"},`; $("#rText").textContent=wishText();
   $("#rFortune").textContent="🧧 Quẻ năm mới: "+current.fortune;
-  $("#rFrom").textContent=`— ${SENDER} —`;
+  $("#rFrom").textContent=`— ${sender()} —`;
   const r=$("#result"); r.classList.remove("show"); void r.offsetWidth; r.classList.add("show");
 }
 let stageBusy=false;
 function openStocking(k,i){
   if(stageBusy || k.classList.contains("empty")) return; stageBusy=true;
   k.classList.remove("swing"); void k.getBBox(); k.classList.add("swing","pop"); bell(1318.5);
-  current={idx:pickWish(), fortune:rand(FORTUNES)}; fillCard();
+  current={tpl:pickWish(), fortune:rand(FORTUNES)}; fillCard();
   setTimeout(()=>{
     k.classList.add("empty"); k.classList.remove("pop"); updateCount();
     const big=$("#bigEnv"), card=$("#stageCard");
@@ -581,17 +647,18 @@ function pickRandomStocking(){
 }
 $("#pickBtn").onclick=pickRandomStocking;
 $("#stkReset").onclick=()=>{ buildStockings(); toast("💌 Đã nhét thư mới vào tất"); };
-$("#againBtn").onclick=()=>{ current={idx:pickWish(),fortune:rand(FORTUNES)}; fillCard(); };
+$("#againBtn").onclick=()=>{ current={tpl:pickWish(),fortune:rand(FORTUNES)}; fillCard(); };
 function shareUrl(){
   const u=new URL(location.origin+location.pathname), to=toIn.value.trim();
-  if(to) u.searchParams.set("to",to); if(current.idx>=0) u.searchParams.set("w",current.idx); return u.toString();
+  if(to) u.searchParams.set("to",to); if(fromIn.value.trim()) u.searchParams.set("from",fromIn.value.trim()); if(current.tpl){ const i=WISHES.indexOf(current.tpl); if(i>=0) u.searchParams.set("w",i); else u.searchParams.set("m",current.tpl); }
+  return u.toString();
 }
 async function copy(text,msg){
   try{ await navigator.clipboard.writeText(text); toast(msg); }
   catch(e){ const t=el("textarea",{value:text}); document.body.append(t); t.select(); try{document.execCommand("copy");toast(msg);}catch(_){toast(text);} t.remove(); }
 }
 $("#linkBtn").onclick=()=>{ if(!toIn.value.trim()){ toast("✍️ Nhập tên người nhận trước nhé"); toIn.focus(); return; } const url=shareUrl(); copy(url,"🔗 Đã copy link: "+url); };
-$("#copyBtn").onclick=()=>copy(`${$("#rTo").textContent}\n${wishText()}\n${$("#rFortune").textContent}\n— ${SENDER}`,"📋 Đã copy lời chúc");
+$("#copyBtn").onclick=()=>copy(`${$("#rTo").textContent}\n${wishText()}\n${$("#rFortune").textContent}\n— ${sender()}`,"📋 Đã copy lời chúc");
 if(navigator.share){ $("#shareBtn").hidden=false; $("#shareBtn").onclick=()=>navigator.share({title:"Thư Giáng sinh 🎄",text:wishText(),url:shareUrl()}).catch(()=>{}); }
 buildStockings();
 
@@ -631,7 +698,7 @@ if(P.get("to")){
   openModal([
     el("div",{className:"big",textContent:"🎅🧦"}),
     el("h3",{textContent:`Gửi ${to}`}),
-    el("p",{textContent:`${SENDER} vừa nhét một lá thư Giáng sinh vào tất Noel cho bạn!`}),
+    el("p",{textContent:`${sender()} vừa nhét một lá thư Giáng sinh vào tất Noel cho bạn!`}),
     el("button",{className:"btn",textContent:"Lấy thư ngay ✨",onclick:()=>{ closeModal(); audio(); pickRandomStocking(); }})
   ]);
 }
