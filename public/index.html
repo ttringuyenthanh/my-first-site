@@ -3,17 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hi Trinh</title>
+  <title>Hi Trí</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh;
+      margin: 0; min-height: 100vh; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 48px;
+      font-family: "Comic Sans MS", "Segoe UI Rounded", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, #fff0f6 0 12%, transparent 13%),
+        radial-gradient(circle at 80% 70%, #fff0f6 0 10%, transparent 11%),
+        linear-gradient(160deg, #ffd6e8 0%, #ffc2dc 50%, #ffb3d4 100%);
+    }
+    .card {
+      position: relative; z-index: 1;
+      background: #fff; border: 6px dashed #ff8fbf; border-radius: 40px;
+      padding: 48px 72px 56px; text-align: center;
+      box-shadow: 0 16px 0 #ff8fbf33, 0 20px 40px #ff5fa233;
+    }
+    h1 {
+      margin: 16px 0 0; font-size: 64px; color: #ff5fa2;
+      text-shadow: 3px 3px 0 #ffe0ee;
+    }
+    .mascot { animation: bob 2.4s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-10px); } }
+    .heart {
+      position: absolute; bottom: -40px; color: #ff8fbf; opacity: .8;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      to { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
     }
   </style>
 </head>
 <body>
-  Hi Trinh
+  <div class="card">
+    <!-- Nhân vật đám mây tự thiết kế -->
+    <svg class="mascot" width="180" height="120" viewBox="0 0 180 120" aria-hidden="true">
+      <g fill="#fff" stroke="#ff8fbf" stroke-width="5">
+        <path d="M40 100 Q10 100 12 76 Q14 54 40 56 Q44 24 78 26 Q100 4 124 26 Q160 24 160 58 Q176 66 170 86 Q164 102 140 100 Z"/>
+      </g>
+      <circle cx="70" cy="66" r="6" fill="#5a3a4a"/>
+      <circle cx="110" cy="66" r="6" fill="#5a3a4a"/>
+      <circle cx="72" cy="64" r="2" fill="#fff"/>
+      <circle cx="112" cy="64" r="2" fill="#fff"/>
+      <ellipse cx="56" cy="80" rx="9" ry="5" fill="#ffb3d4"/>
+      <ellipse cx="124" cy="80" rx="9" ry="5" fill="#ffb3d4"/>
+      <path d="M82 78 Q90 86 98 78" fill="none" stroke="#5a3a4a" stroke-width="4" stroke-linecap="round"/>
+      <text x="150" y="22" font-size="22" fill="#ff5fa2">✦</text>
+      <text x="16" y="40" font-size="16" fill="#ff8fbf">✦</text>
+    </svg>
+    <h1>Hi Trí</h1>
+  </div>
+
+  <script>
+    // Tim bay lơ lửng
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = '♥';
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = 14 + Math.random() * 26 + 'px';
+      h.style.animationDuration = 6 + Math.random() * 8 + 's';
+      h.style.animationDelay = -Math.random() * 12 + 's';
+      document.body.appendChild(h);
+    }
+  </script>
 </body>
 </html>
