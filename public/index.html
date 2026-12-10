@@ -108,6 +108,7 @@ section > .lead{text-align:center;color:var(--muted);margin:0 0 28px}
 /* ---------- Thiệp ---------- */
 .form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:760px;margin:0 auto 22px}
 @media(max-width:640px){.form{grid-template-columns:1fr}}
+.form.one{grid-template-columns:1fr;max-width:380px}
 .form label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
 .form input,.form select{font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.95);color:#2a1a12}
 .tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -253,7 +254,7 @@ footer{text-align:center;color:var(--muted);padding:40px 16px 90px;font-size:14p
   <a href="#countdown">⏳ Đếm ngược</a>
   <a href="#tree-sec">🎄 Cây thông</a>
   <a href="#advent">📅 Lịch Advent</a>
-  <a href="#cards">💌 Thiệp chúc</a>
+  <a href="#cards">💌 Rút phong bì</a>
 </nav>
 
 <header class="hero">
@@ -328,57 +329,15 @@ footer{text-align:center;color:var(--muted);padding:40px 16px 90px;font-size:14p
 
   <!-- THIỆP -->
   <section id="cards">
-    <h2>Thiệp chúc ngẫu nhiên</h2>
-    <p class="lead">Nhập tên, chọn kiểu thiệp, rồi tạo link gửi cho người ấy 💌</p>
-    <div class="form">
+    <h2>Rút phong bì Noel</h2>
+    <p class="lead">Nhập tên người nhận, rút một phong bì, rồi tạo link gửi cho người ấy 💌</p>
+    <div class="form one">
       <label>Gửi đến
-        <input id="toInput" maxlength="40" placeholder="VD: Trí">
-      </label>
-      <label>Người gửi (không bắt buộc)
-        <input id="fromInput" maxlength="40" placeholder="VD: Trí">
-      </label>
-      <label>Nhóm lời chúc
-        <select id="catSel">
-          <option value="random">🎲 Ngẫu nhiên</option>
-          <option value="banbe">🧑‍🤝‍🧑 Bạn bè</option>
-          <option value="giadinh">🏠 Gia đình</option>
-          <option value="dongnghiep">💼 Đồng nghiệp</option>
-          <option value="nguoiyeu">💖 Người yêu</option>
-          <option value="haihuoc">😂 Hài hước</option>
-        </select>
+        <input id="toInput" maxlength="40" placeholder="Nhập tên người nhận">
       </label>
     </div>
 
-    <div class="tabs" id="tabs">
-      <button data-pane="gift" class="active">🎁 Mở hộp quà</button>
-      <button data-pane="globe">🔮 Lắc quả cầu tuyết</button>
-      <button data-pane="envelopes">✉️ Rút phong bì</button>
-    </div>
-
-    <div class="pane active" id="pane-gift">
-      <div class="gift" id="gift"><div class="lid"><div class="bow"></div></div><div class="box"></div></div>
-      <p class="tip" id="giftTip">Bấm vào hộp quà để mở</p>
-      <div class="center"><button class="btn ghost" id="giftReset" hidden>🎁 Gói hộp mới</button></div>
-    </div>
-
-    <div class="pane" id="pane-globe">
-      <div class="globe" id="globe">
-        <div class="glass">
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <ellipse cx="100" cy="190" rx="110" ry="28" fill="#eef3ff"/>
-            <polygon points="100,90 72,135 128,135" fill="#2f9e6a"/><polygon points="100,110 62,165 138,165" fill="#2f9e6a"/>
-            <rect x="94" y="165" width="12" height="12" fill="#7a4a2a"/>
-            <polygon points="100,80 103,88 111,88 105,93 107,101 100,96 93,101 95,93 89,88 97,88" fill="#f4c95d"/>
-            <rect x="140" y="148" width="34" height="28" fill="#c0392b"/><polygon points="136,150 157,132 178,150" fill="#fff"/><rect x="151" y="158" width="10" height="10" fill="#ffd36b"/>
-          </svg>
-          <canvas id="globeCanvas" width="200" height="200"></canvas>
-        </div>
-        <div class="base"></div>
-      </div>
-      <p class="tip">Bấm vào quả cầu (hoặc lắc điện thoại) để tuyết bay, lời chúc sẽ hiện ra</p>
-    </div>
-
-    <div class="pane" id="pane-envelopes">
+    <div class="pane active" id="pane-envelopes">
       <div class="garland" id="garland"></div>
       <p class="tip">Chọn một phong bì: bên trong có lời chúc và một "quẻ" năm mới 🧧</p>
       <p class="env-count" id="envCount"></p>
@@ -734,19 +693,18 @@ tick(); setInterval(tick,1000);
 
 /* =================== THIỆP CHÚC =================== */
 const P=new URLSearchParams(location.search);
-const toIn=$("#toInput"), fromIn=$("#fromInput"), catSel=$("#catSel");
+const toIn=$("#toInput");
+const SENDER="Trí", CAT="nguoiyeu";   // cố định: người gửi & nhóm lời chúc
 let current={cat:null,idx:-1,fortune:null}, presetWish=null;
 
 if(P.get("to")) toIn.value=P.get("to").slice(0,40);
-fromIn.value = P.has("from") ? P.get("from").slice(0,40) : "Trí";   // người gửi mặc định
-if(P.get("cat") && WISHES[P.get("cat")]) catSel.value=P.get("cat");
-if(P.get("cat") && WISHES[P.get("cat")] && P.get("w")!==null){
-  const w=parseInt(P.get("w"),10); if(w>=0 && w<WISHES[P.get("cat")].length) presetWish={cat:P.get("cat"),idx:w};
+if(P.get("w")!==null){
+  const w=parseInt(P.get("w"),10); if(w>=0 && w<WISHES[CAT].length) presetWish={cat:CAT,idx:w};
 }
 
 function pickWish(){
   if(presetWish){ const p=presetWish; presetWish=null; return p; }
-  const cat = catSel.value==="random" ? rand(Object.keys(WISHES)) : catSel.value;
+  const cat = CAT;
   let idx; do{ idx=Math.floor(Math.random()*WISHES[cat].length); }
   while(WISHES[cat].length>1 && cat===current.cat && idx===current.idx);
   return {cat,idx};
@@ -754,7 +712,7 @@ function pickWish(){
 function wishText(){ return WISHES[current.cat][current.idx].replaceAll("{name}", toIn.value.trim()||"bạn"); }
 function reveal(withFortune=false,scroll=true){
   const p=pickWish(); current={...p, fortune: withFortune?rand(FORTUNES):null};
-  const name=toIn.value.trim(), from=fromIn.value.trim();
+  const name=toIn.value.trim(), from=SENDER;
   $("#rTo").textContent = name ? `Gửi ${name},` : "Gửi bạn,";
   $("#rText").textContent = wishText();
   const f=$("#rFortune"); f.textContent=current.fortune? "Quẻ năm mới: "+current.fortune : ""; f.style.display=current.fortune?"block":"none";
@@ -762,62 +720,6 @@ function reveal(withFortune=false,scroll=true){
   const r=$("#result"); r.classList.remove("show"); void r.offsetWidth; r.classList.add("show");
   if(scroll) setTimeout(()=>r.scrollIntoView({behavior:"smooth",block:"nearest"}),150);
 }
-
-// Tabs
-let activePane="gift";
-$("#tabs").addEventListener("click",e=>{
-  const b=e.target.closest("button"); if(!b) return;
-  activePane=b.dataset.pane;
-  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));
-  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+activePane));
-});
-
-// A. Hộp quà
-const gift=$("#gift");
-function openGift(){
-  if(gift.classList.contains("open")) return;
-  gift.classList.add("open"); bell(1046.5); setTimeout(()=>bell(1318.5),120);
-  const r=gift.getBoundingClientRect(); confetti(160, r.left+r.width/2, r.top+40);
-  $("#giftTip").textContent="🎉 Quà đã mở!"; $("#giftReset").hidden=false;
-  setTimeout(()=>reveal(false),500);
-}
-gift.onclick=openGift;
-$("#giftReset").onclick=()=>{ gift.classList.remove("open"); $("#giftTip").textContent="Bấm vào hộp quà để mở"; $("#giftReset").hidden=true; };
-
-// B. Quả cầu tuyết
-const globe=(function(){
-  const cv=$("#globeCanvas"), cx=cv.getContext("2d"), R=100;
-  let ps=Array.from({length:130},()=>({x:20+Math.random()*160,y:150+Math.random()*40,vx:0,vy:0,r:1+Math.random()*2.2})), busy=false;
-  function inside(p){ const dx=p.x-R, dy=p.y-R, d=Math.hypot(dx,dy); if(d>R-6){ p.x=R+dx/d*(R-6); p.y=R+dy/d*(R-6); p.vx*=-.3; p.vy*=-.3; } }
-  function loop(){
-    cx.clearRect(0,0,200,200); cx.fillStyle="#fff";
-    ps.forEach(p=>{ p.vy+= p.vy<0 ? .22 : .025; p.vx*=.97; p.vy=Math.min(p.vy,.9); p.x+=p.vx+Math.sin((p.y+p.x)/18)*.15; p.y+=p.vy;
-      if(p.y>186){p.y=186;p.vy=0;p.vx=0;} inside(p); cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2); cx.fill(); });
-    requestAnimationFrame(loop);
-  }
-  loop();
-  function shake(){
-    if(busy) return; busy=true;
-    ps.forEach(p=>{ p.vx=(Math.random()-.5)*7; p.vy=-3-Math.random()*6; });
-    const g=$("#globe"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
-    [784,988,1175].forEach((f,i)=>setTimeout(()=>bell(f),i*140));
-    setTimeout(()=>{ reveal(false); busy=false; },2200);
-  }
-  let asked=false;
-  $("#globe").addEventListener("click",()=>{
-    if(!asked && window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission==="function"){
-      asked=true; DeviceMotionEvent.requestPermission().catch(()=>{});
-    }
-    shake();
-  });
-  let last=0;
-  addEventListener("devicemotion",e=>{
-    const a=e.accelerationIncludingGravity; if(!a || activePane!=="globe") return;
-    const m=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);
-    if(m>32 && Date.now()-last>2500){ last=Date.now(); shake(); }
-  });
-  return {shake};
-})();
 
 // D. Phong bì treo trên 2 dây đèn
 const ROWS=[{y0:8,sag:22,n:5},{y0:52,sag:20,n:4}];   // % chiều cao khung
@@ -878,7 +780,7 @@ function openEnvelope(e,cls,seal){
   $("#sTo").textContent=$("#rTo").textContent;
   $("#sText").textContent=$("#rText").textContent;
   $("#sFortune").textContent=current.fortune?"🧧 Quẻ năm mới: "+current.fortune:"";
-  $("#sFrom").textContent=fromIn.value.trim()?"— "+fromIn.value.trim()+" —":"";
+  $("#sFrom").textContent="— "+SENDER+" —";
   const steps=[[700,"s1",()=>bell(1318.5)],[1050,"s2",()=>bell(987.77)],[1500,"s3",()=>bell(1174.7)],[2500,"s4",null]];
   steps.forEach(([ms,c,fx])=>setTimeout(()=>{ big.classList.add(c); fx&&fx(); },ms));
   setTimeout(()=>{ card.classList.add("show"); confetti(180); [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>bell(f),i*110)); },2700);
@@ -894,10 +796,9 @@ $("#envReset").onclick=buildEnvelopes;
 $("#againBtn").onclick=()=>reveal(!!current.fortune);
 function shareUrl(){
   const u=new URL(location.origin+location.pathname);
-  const to=toIn.value.trim(), from=fromIn.value.trim();
+  const to=toIn.value.trim();
   if(to) u.searchParams.set("to",to);
-  if(from) u.searchParams.set("from",from);
-  if(current.cat){ u.searchParams.set("cat",current.cat); u.searchParams.set("w",current.idx); }
+  if(current.cat) u.searchParams.set("w",current.idx);
   return u.toString();
 }
 async function copy(text,msg){
@@ -909,7 +810,7 @@ $("#linkBtn").onclick=()=>{
   const url=shareUrl(); copy(url,"🔗 Đã copy link: "+url);
 };
 $("#copyBtn").onclick=()=>{
-  const from=fromIn.value.trim();
+  const from=SENDER;
   copy(`${$("#rTo").textContent}\n${wishText()}${current.fortune?"\nQuẻ năm mới: "+current.fortune:""}${from?"\n— "+from:""}`,"📋 Đã copy lời chúc");
 };
 if(navigator.share){
@@ -919,17 +820,16 @@ if(navigator.share){
 
 /* =================== MỞ TỪ LINK ĐƯỢC GỬI =================== */
 if(P.get("to")){
-  const to=toIn.value, from=fromIn.value.trim();
-  const line=$("#forLine"); line.hidden=false; line.textContent=`🎁 Tấm thiệp này dành riêng cho ${to}`;
+  const to=toIn.value, from=SENDER;
+  const line=$("#forLine"); line.hidden=false; line.textContent=`💌 Tấm thiệp này dành riêng cho ${to}`;
   openModal([
-    el("div",{className:"big",textContent:"🎁"}),
+    el("div",{className:"big",textContent:"💌"}),
     el("h3",{textContent:`Gửi ${to}`}),
-    el("p",{textContent:`${from||"Một người đặc biệt"} vừa gửi cho bạn một món quà Giáng sinh!`}),
-    el("button",{className:"btn",textContent:"Mở quà ngay ✨",onclick:()=>{
+    el("p",{textContent:`${from} vừa gửi cho bạn một phong bì Giáng sinh!`}),
+    el("button",{className:"btn",textContent:"Mở phong bì ngay ✨",onclick:()=>{
       closeModal(); audio();
-      document.querySelector('#tabs [data-pane="gift"]').click();
       $("#cards").scrollIntoView({behavior:"smooth"});
-      setTimeout(openGift,900);
+      setTimeout(()=>{ const envs=[...document.querySelectorAll(".env:not(.gone)")]; if(envs.length) rand(envs).click(); },900);
     }})
   ]);
 }
