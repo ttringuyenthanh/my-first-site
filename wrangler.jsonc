@@ -1,0 +1,9 @@
+{
+  // Tên Worker – cũng là tên miền con: my-first-site.<tài-khoản>.workers.dev
+  "name": "my-first-site",
+  "compatibility_date": "2026-12-10",
+  // Thư mục chứa file web tĩnh (HTML, CSS, ảnh...)
+  "assets": {
+    "directory": "./public"
+  }
+}

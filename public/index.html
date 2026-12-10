@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang web đầu tiên của tôi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a; color: #e2e8f0;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 560px; width: 100%;
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+      padding: 40px; text-align: center;
+    }
+    h1 { font-size: 28px; margin-bottom: 12px; color: #f8fafc; }
+    p { line-height: 1.6; color: #94a3b8; margin-bottom: 24px; }
+    button {
+      background: #f97316; color: #fff; border: 0; border-radius: 8px;
+      padding: 12px 24px; font-size: 16px; cursor: pointer;
+    }
+    button:hover { background: #ea580c; }
+    #count { margin-top: 16px; font-size: 14px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Xin chào! 👋</h1>
+    <p>Trang này được lưu trên GitHub và chạy trên Cloudflare Workers.
+       Mỗi lần sửa code và push lên GitHub, trang sẽ tự cập nhật.</p>
+    <button onclick="clickMe()">Bấm thử</button>
+    <div id="count">Bạn chưa bấm lần nào.</div>
+  </div>
+  <script>
+    let n = 0;
+    function clickMe() {
+      n++;
+      document.getElementById('count').textContent = 'Bạn đã bấm ' + n + ' lần.';
+    }
+  </script>
+</body>
+</html>
